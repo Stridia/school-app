@@ -41,6 +41,7 @@ type FormPage struct {
 }
 
 // ---------- Dashboard with JOIN ----------
+
 func indexHandler(w http.ResponseWriter, r *http.Request, s Session) {
 	rows, err := db.Query(`
 		SELECT s.id, s.nim, s.name, m.name AS major_name
@@ -69,6 +70,7 @@ func indexHandler(w http.ResponseWriter, r *http.Request, s Session) {
 }
 
 // ---------- Helpers shared by create and edit ----------
+
 func listMajors() ([]Major, error) {
 	rows, err := db.Query("SELECT id, name FROM majors ORDER BY name")
 	if err != nil {
@@ -130,6 +132,7 @@ func saveError(err error) string {
 }
 
 // ---------- Create ----------
+
 func createHandler(w http.ResponseWriter, r *http.Request, s Session) {
 	majors, err := listMajors()
 	if err != nil {
@@ -153,10 +156,12 @@ func createHandler(w http.ResponseWriter, r *http.Request, s Session) {
 			page.Error = saveError(err)
 		}
 	}
+
 	tpl.ExecuteTemplate(w, "create.html", page)
 }
 
 // ---------- Edit ----------
+
 func editHandler(w http.ResponseWriter, r *http.Request, s Session) {
 	id, _ := strconv.Atoi(r.URL.Query().Get("id"))
 	var current StudentForm
@@ -194,13 +199,14 @@ func editHandler(w http.ResponseWriter, r *http.Request, s Session) {
 			page.Error = saveError(err)
 		}
 	}
+
 	tpl.ExecuteTemplate(w, "edit.html", page)
 }
 
 // ---------- Delete ----------
+
 func deleteHandler(w http.ResponseWriter, r *http.Request, s Session) {
-	// "5" becomes 5; "0 OR 1=1" fails to convert and becomes 0.
-	id, _ := strconv.Atoi(r.URL.Query().Get("id"))
+	id, _ := strconv.Atoi(r.PostFormValue("id")) // from the POST body, not the address
 	if _, err := db.Exec("DELETE FROM students WHERE id = ?", id); err != nil {
 		log.Println(err)
 	}
